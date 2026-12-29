@@ -861,7 +861,7 @@ export function J1EncoderVelocityChart({
 
     if (trapEnabled) {
       let ta = V_MAX / A_MAX
-      let da = 0.5 * A_MAX * ta * ta
+      const da = 0.5 * A_MAX * ta * ta
       let tc = 0
       if (2 * da > D) {
         ta = Math.sqrt(D / A_MAX)
@@ -1027,7 +1027,7 @@ export function calculateCaliperDiagnostics(
       const ySS = ssVals.reduce((a, b) => a + b, 0) / ssCount
       const steadyStateError = Math.abs(ySS - yTargetEndVal)
 
-      let metrics: any = {
+      const metrics: any = {
         name,
         unit,
         stepDetected: false,

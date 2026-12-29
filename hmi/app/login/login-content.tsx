@@ -1,6 +1,7 @@
 'use client'
 
 import { signIn } from 'next-auth/react'
+import Link from 'next/link'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslations } from 'next-intl'
@@ -74,12 +75,12 @@ export function LoginContent({ callbackUrl }: Props) {
         </div>
 
         {/* Back link */}
-        <a
+        <Link
           href="/"
           className="text-xs text-hmi-muted hover:text-hmi-text transition-colors"
         >
           {t('backLink')}
-        </a>
+        </Link>
       </div>
     </div>
   )

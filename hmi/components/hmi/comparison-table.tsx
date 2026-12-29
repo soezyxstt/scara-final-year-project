@@ -21,15 +21,6 @@ export function ComparisonTable() {
     return computeCTEList(tData)
   }, [tData])
 
-  if (d.length === 0) {
-    return (
-      <Card>
-        <CardHeader><CardTitle>{t('title')}</CardTitle></CardHeader>
-        <CardContent><p className="text-xs text-hmi-muted">{t('noData')}</p></CardContent>
-      </Card>
-    )
-  }
-
   const rows = useMemo(() => {
     const r2d = 180 / Math.PI
     return d.map((s, i) => {
@@ -59,6 +50,15 @@ export function ComparisonTable() {
       }
     })
   }, [d, tData, ctes])
+
+  if (d.length === 0) {
+    return (
+      <Card>
+        <CardHeader><CardTitle>{t('title')}</CardTitle></CardHeader>
+        <CardContent><p className="text-xs text-hmi-muted">{t('noData')}</p></CardContent>
+      </Card>
+    )
+  }
 
   const totalPages = Math.ceil(rows.length / PAGE_SIZE)
   const pageRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
