@@ -227,6 +227,7 @@ export function ExperimentClient() {
   const baseGainsRef = useRef<{ kp1: number; ki1: number; kd1: number } | null>(null)
   const cooldownTimerRef = useRef<NodeJS.Timeout | null>(null)
   const syncInProgressRef = useRef(false)
+  const [isSyncing, setIsSyncing] = useState(false)
 
   // Live firmware state mirrored into refs (async handlers need fresh values)
   const currentModeRef = useRef(hmiState.currentMode)
@@ -298,6 +299,7 @@ export function ExperimentClient() {
     if (queue.length === 0) return
 
     syncInProgressRef.current = true
+    setIsSyncing(true)
     addLog(`Syncing ${queue.length} durable pending run(s) to database...`)
     const failed: PendingExperimentRun[] = []
     const processedIds = new Set(queue.map(item => item.run.id))
@@ -332,6 +334,7 @@ export function ExperimentClient() {
       offlineQueueRef.current = [...failed, ...newlyQueued]
       setOfflineQueue(offlineQueueRef.current)
       syncInProgressRef.current = false
+      setIsSyncing(false)
 
       const requiredRuns = computeTotalRuns(activeTabRef.current)
       if (offlineQueueRef.current.length === 0 && successCountRef.current >= requiredRuns && stateRef.current === 'syncing') {
@@ -991,6 +994,7 @@ export function ExperimentClient() {
     if (navigator.onLine) {
       addLog(`Uploading ${alignedSamples.length} samples to the database...`)
       syncInProgressRef.current = true
+      setIsSyncing(true)
       try {
         for (let attempt = 1; attempt <= 3; attempt++) {
           try {
@@ -1012,6 +1016,7 @@ export function ExperimentClient() {
         }
       } finally {
         syncInProgressRef.current = false
+        setIsSyncing(false)
       }
     }
 
@@ -1448,7 +1453,7 @@ export function ExperimentClient() {
                 ) : state === 'syncing' ? (
                   <Button
                     onClick={() => void syncOutbox()}
-                    disabled={!online || syncInProgressRef.current}
+                    disabled={!online || isSyncing}
                     className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs"
                   >
                     Sync {offlineQueue.length} Pending Run{offlineQueue.length === 1 ? '' : 's'}

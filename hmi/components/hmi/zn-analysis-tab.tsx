@@ -146,6 +146,8 @@ export function ZNAnalysisTab({ isActive }: { isActive: boolean }) {
   // Export CSV Config Pop-up States
   const [isExportModalOpen, setIsExportModalOpen] = useState(false)
   const [exportScope, setExportScope] = useState<string>('all')
+  // Copy of the full history, refreshed only while the export modal is open
+  const [exportHistory, setExportHistory] = useState<ZNSample[]>([])
   const [applyCaliperOnExport, setApplyCaliperOnExport] = useState(true)
 
   // Line Visibility Toggles
@@ -391,12 +393,13 @@ export function ZNAnalysisTab({ isActive }: { isActive: boolean }) {
         setChartData(start <= 0 ? [...buffer] : buffer.slice(start))
       }
       setSampleCount(buffer.length)
+      if (isExportModalOpen) setExportHistory([...buffer])
       setRxLine(lastRxRef.current)
       setTxLine(lastTxRef.current)
     }, 100)
 
     return () => clearInterval(interval)
-  }, [isFrozen])
+  }, [isFrozen, isExportModalOpen])
 
   const handleClearGraph = () => {
     bufferRef.current = []
@@ -960,6 +963,7 @@ export function ZNAnalysisTab({ isActive }: { isActive: boolean }) {
               size="sm"
               onClick={() => {
                 setExportScope(selectStart !== null && selectEnd !== null ? 'selection' : 'all')
+                setExportHistory([...bufferRef.current])
                 setIsExportModalOpen(true)
               }}
               disabled={chartData.length === 0}
@@ -1652,7 +1656,7 @@ export function ZNAnalysisTab({ isActive }: { isActive: boolean }) {
                     </div>
                   </div>
                   <span className="font-mono text-[10px] bg-hmi-btn px-1.5 py-0.5 rounded text-hmi-text-secondary">
-                    {bufferRef.current.filter(s => s.t >= chartEndTime - 20 && s.t <= chartEndTime).length} pts
+                    {exportHistory.filter(s => s.t >= chartEndTime - 20 && s.t <= chartEndTime).length} pts
                   </span>
                 </label>
               </div>
@@ -1666,7 +1670,7 @@ export function ZNAnalysisTab({ isActive }: { isActive: boolean }) {
                   <div className="flex flex-col gap-2 max-h-[120px] overflow-y-auto pr-1 border border-hmi-grid/45 rounded p-1.5 bg-hmi-bg/20">
                     {runEvents.map((event, idx) => {
                       const optVal = `run-${event.id}`
-                      const count = bufferRef.current.filter(s => s.t >= event.t && s.t <= event.t + 20).length
+                      const count = exportHistory.filter(s => s.t >= event.t && s.t <= event.t + 20).length
                       return (
                         <label key={event.id} className={cn(
                           "flex items-center justify-between p-2 rounded border text-xs cursor-pointer transition-all hover:bg-hmi-btn",
