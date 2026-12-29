@@ -32,7 +32,11 @@ jobs:
         run: npm run gen
 
       - name: Lint HMI
-        run: npm run lint -w hmi-ta
+        # Lower this cap as warnings are fixed; do not raise it.
+        run: npm run lint -w hmi-ta -- --max-warnings 307
 
       - name: Build HMI
+        env:
+          # The build creates the database client but needs no real data.
+          TURSO_DATABASE_URL: file:/tmp/ci.db
         run: npm run build
